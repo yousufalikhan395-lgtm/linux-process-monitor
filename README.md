@@ -3,12 +3,13 @@
 A small C11 daemon that samples `/proc`, computes per-process CPU and memory
 usage, and raises alerts when a process stays above configurable thresholds.
 
-No dependencies other than libc and Linux `/proc`.
+No dependencies other than libc and Linux `/proc`. The implementation is a
+single C11 translation unit, `src/main.c`.
 
 ## Build
 
 ```bash
-make            # produces ./procmon
+make            # produces ./procmon (cc -std=c11)
 make test       # one-shot run
 make install    # optional: installs to /usr/local/bin
 ```
@@ -36,11 +37,11 @@ make install    # optional: installs to /usr/local/bin
 
 ```bash
 $ ./procmon -i 2 -c 90 -m 2048 -s 3
-[2026-12-01 21:05:21] sample 1 | procs 255 | elapsed 2.00s | mem 7845MB | cpu>=80% | mem>=2048MB
-    PID    CPU%    RSS MB  ST  LOAD  COMMAND
-   3231    97.3       1.5   R  9735  conky
-  70117    35.9     174.5   S  3594  code
-  69842    34.4      52.8   S  3445  code
+[2026-12-01 21:05:21] sample 1 | procs 255 | elapsed 2.00s | mem 7845MB | cpu>=90% | mem>=2048MB
+    PID     CPU%     RSS MB   ST   LOAD  COMMAND
+   3231     97.3        1.5    R   9735  conky
+  70117     35.9      174.5    S   3594  code
+  69842     34.4       52.8    S   3445  code
 
 [2026-12-01 21:05:23] ALERT pid=72763 comm="bash" cpu=99.6% rss=3.3MB state=R sustained=3/3 [cpu>=90.0%]
 ```
@@ -52,8 +53,9 @@ memory-bound.
 ## How it works
 
 - **CPU%**: each sample reads `utime + stime` from `/proc/<pid>/stat` and
-  divides the delta by `(interval x sysconf(_SC_CLK_TCK))`. Values are per core,
-  so a multi-threaded process may legitimately exceed 100% (e.g. `400%`).
+  divides the delta by the measured time since the previous sample (scaled by
+  `sysconf(_SC_CLK_TCK)`). Values are per core, so a multi-threaded process may
+  legitimately exceed 100% (e.g. `400%`).
 - **Memory**: resident set size from the `rss` field of `/proc/<pid>/stat`,
   converted to MB. `--mem-pct` compares it against `MemTotal` from
   `/proc/meminfo`.
