@@ -1,0 +1,4 @@
+procmon
+*.o
+*.log
+.build/
