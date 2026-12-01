@@ -12,10 +12,13 @@ $(TARGET): $(SRC)
 test: $(TARGET)
 	./$(TARGET) --once -i 1
 
+check: $(SRC)
+	$(CC) $(CFLAGS) -fsyntax-only $<
+
 clean:
 	rm -f $(TARGET)
 
 install: $(TARGET)
 	install -m 0755 $(TARGET) /usr/local/bin/$(TARGET)
 
-.PHONY: all test clean install
+.PHONY: all test check clean install
