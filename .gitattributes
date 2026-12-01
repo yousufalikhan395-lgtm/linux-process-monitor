@@ -1,0 +1,5 @@
+# GitHub linguist language overrides.
+# The project is pure C11; make sure GitHub reports "C" instead of a stale
+# "C++" classification from the old C++ implementation.
+*.c linguist-language=C
+*.h linguist-language=C
