@@ -1,12 +1,13 @@
-CXX      ?= g++
-CXXFLAGS ?= -O2 -std=c++17 -Wall -Wextra -pedantic
+CC       ?= cc
+CFLAGS   ?= -O2 -std=c11 -Wall -Wextra -pedantic
+LDLIBS   += -lm
 TARGET   := procmon
-SRC      := src/main.cpp
+SRC      := src/main.c
 
 all: $(TARGET)
 
 $(TARGET): $(SRC)
-	$(CXX) $(CXXFLAGS) -o $@ $<
+	$(CC) $(CFLAGS) -o $@ $< $(LDLIBS)
 
 test: $(TARGET)
 	./$(TARGET) --once -i 1

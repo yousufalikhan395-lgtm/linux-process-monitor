@@ -1,6 +1,6 @@
 # procmon — Linux Process Monitor & Alert System
 
-A small C++17 daemon that samples `/proc`, computes per-process CPU and memory
+A small C11 daemon that samples `/proc`, computes per-process CPU and memory
 usage, and raises alerts when a process stays above configurable thresholds.
 
 No dependencies other than libc and Linux `/proc`.
